@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" href="images/site/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261127a">
-<script src="cart.js?v=20261127a" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261204a">
+<script src="cart.js?v=20261204a" defer></script>
 </head>
 <body>
 
@@ -71,7 +71,7 @@
           <div class="sum-line sum-total"><span>Total</span><span class="price" id="sum-total">€0</span></div>
         </div>
         <p class="sum-gift" id="sum-gift"></p>
-        <p class="sum-note">Launch perk: 20% off with code <strong>GHARPREORDER20</strong> on orders above €100. Shipping: Netherlands €5 (free from €59.99), Belgium, Germany and Luxembourg €8 (free from €100), rest of the EU €13 (free from €150). Orders are limited to 6 items per person.</p>
+        <p class="sum-note">Launch perk: 20% off with code <strong>GHARPREORDER20</strong> on orders above €100 (gift sets are already specially priced, so the code doesn't apply to them). Shipping: Netherlands €5 (free from €59.99), Belgium, Germany and Luxembourg €8 (free from €100), rest of the EU €13 (free from €150). Orders are limited to 6 items per person.</p>
       </div>
 
       <!-- RIGHT: delivery details / checkout -->
@@ -132,6 +132,7 @@
         <h4>Shop</h4>
         <ul>
           <li><a href="shop.html">Shop All</a></li>
+          <li><a href="giftsets.html">Gift Sets</a></li>
           <li><a href="shop.html#soon">Coming Soon</a></li>
           <li><a href="cart.html">Your Bag</a></li>
         </ul>
@@ -171,13 +172,34 @@
 function renderCart() {
   const cart = gharCart();
   const ids = Object.keys(cart);
+  const giftSets = gharGiftBag();
   const empty = document.getElementById('cart-empty');
   const content = document.getElementById('cart-content');
-  if (ids.length === 0) { if (empty) empty.style.display = 'block'; content.style.display = 'none'; return; }
+  if (ids.length === 0 && giftSets.length === 0) { if (empty) empty.style.display = 'block'; content.style.display = 'none'; return; }
   if (empty) empty.style.display = 'none'; content.style.display = 'grid';
 
   const list = document.getElementById('cart-items');
   list.innerHTML = '';
+  /* gift sets first: one line each, with what's inside */
+  giftSets.forEach(function (g, i) {
+    const s = gharGiftSet(g.set);
+    const pieces = gharGiftPieces(g);
+    const first = GHAR_PRODUCTS[pieces[0]];
+    const row = document.createElement('div');
+    row.className = 'cart-item cart-giftset';
+    row.innerHTML =
+      '<div class="cart-thumb">' + (first && first.img ? '<img src="' + first.img + '" alt="">' : '') + '<span class="cart-gift-tag">Gift set</span></div>' +
+      '<div class="cart-info">' +
+        '<h3>' + s.name + ' <span class="cart-gift-mean">· ' + s.meaning + '</span></h3>' +
+        '<ul class="cart-gift-list">' + pieces.map(function (id) { return '<li>' + GHAR_PRODUCTS[id].name + '</li>'; }).join('') +
+          '<li>2 coasters, our gift</li></ul>' +
+        '<div class="cart-item-actions"><a class="cart-remove" href="giftsets.html">Build another</a>' +
+          '<button type="button" class="cart-remove">Remove</button></div>' +
+      '</div>' +
+      '<div class="cart-line-price price">' + gharFmt(s.price) + '</div>';
+    row.querySelector('button').onclick = function () { gharRemoveGiftSet(i); renderCart(); };
+    list.appendChild(row);
+  });
   ids.forEach(function (id) {
     const p = GHAR_PRODUCTS[id];
     const qty = cart[id];
@@ -229,11 +251,13 @@ function renderCart() {
   document.getElementById('sum-discount').textContent = '−' + gharFmt(t.discount);
   document.getElementById('sum-ship').textContent = t.shipping === 0 ? 'FREE' : gharFmt(t.shipping);
   document.getElementById('sum-total').textContent = gharFmt(t.total);
-  // free coasters (sets of 2): one set from €50, two sets from €100 (products, before shipping)
+  // free coasters (sets of 2): one set from €50, two sets from €100 (loose products, before shipping;
+  // gift sets already hold their own 2 coasters, so they don't count towards this)
   var gift = document.getElementById('sum-gift');
-  if (t.sub >= 100) gift.innerHTML = '🎁 <strong>Two sets of 2 coasters</strong> (4 in all) will be tucked into your parcel, free.';
-  else if (t.sub >= 50) gift.innerHTML = '🎁 <strong>A set of 2 coasters</strong> comes free in your parcel. Add ' + gharFmt(100 - t.sub) + ' more for a second set.';
-  else gift.innerHTML = 'Add ' + gharFmt(50 - t.sub) + ' more and we\'ll add <strong>a set of 2 coasters</strong> to your parcel, free.';
+  if (t.sets && !ids.length) gift.innerHTML = '🎁 Your gift set' + (t.sets > 1 ? 's come' : ' comes') + ' with <strong>2 coasters</strong> inside, our gift.';
+  else if (t.itemsSub >= 100) gift.innerHTML = '🎁 <strong>Two sets of 2 coasters</strong> (4 in all) will be tucked into your parcel, free.';
+  else if (t.itemsSub >= 50) gift.innerHTML = '🎁 <strong>A set of 2 coasters</strong> comes free in your parcel. Add ' + gharFmt(100 - t.itemsSub) + ' more for a second set.';
+  else gift.innerHTML = 'Add ' + gharFmt(50 - t.itemsSub) + ' more and we\'ll add <strong>a set of 2 coasters</strong> to your parcel, free.';
   if (gharPromoStored()) document.getElementById('promo-input').value = GHAR_PROMO_CODE;
 }
 function gharStripeReturn() {
@@ -277,7 +301,9 @@ document.getElementById('promo-apply').addEventListener('click', function () {
   const msg = document.getElementById('promo-msg');
   if (val === GHAR_PROMO_CODE) {
     localStorage.setItem('gharPromo', GHAR_PROMO_CODE);
-    msg.textContent = gharCartTotal() >= GHAR_PROMO_MIN
+    msg.textContent = gharGiftBag().length
+      ? 'Gift sets are already specially priced, so the code doesn\'t apply to this bag.'
+      : gharCartTotal() >= GHAR_PROMO_MIN
       ? 'Code applied — 20% off!'
       : 'Code saved — it applies automatically on orders of €100 or more.';
   } else if (val === '') {
@@ -302,9 +328,12 @@ document.getElementById('preorder-form').addEventListener('submit', async functi
 
   const cart = gharCart();
   const itemsArr = Object.keys(cart).map(function (id) { return { id: id, qty: cart[id] }; });
+  const giftSets = gharGiftBag();
   const items = Object.keys(cart).map(function (id) {
     return cart[id] + '× ' + GHAR_PRODUCTS[id].name;
-  }).join('; ');
+  }).concat(giftSets.map(function (g) {
+    return '1× ' + gharGiftSet(g.set).name + ' gift set: ' + gharGiftPieces(g).map(function (id) { return GHAR_PRODUCTS[id].name; }).join(', ') + ' + 2 coasters';
+  })).join('; ');
   const t = gharTotals(form.country.value);
 
   const fd = new FormData(form);
@@ -312,6 +341,7 @@ document.getElementById('preorder-form').addEventListener('submit', async functi
   payload.secret = GHAR_SECRET;
   payload.items = items;
   payload.itemsArr = itemsArr;
+  payload.giftSets = giftSets;   // [{set, picks:{slot:[ids]}}] — the Apps Script checks them against GHAR_GIFT_SETS
   payload.subtotal = t.sub;
   payload.discountCode = t.promo ? GHAR_PROMO_CODE : '';
   payload.discount = t.discount;
@@ -337,6 +367,8 @@ document.getElementById('preorder-form').addEventListener('submit', async functi
         status.textContent = 'So sorry — ' + (p ? p.name : 'one of your items') + ' has ' +
           (out.left > 0 ? 'only ' + out.left + ' piece(s) left' : 'just sold out') + '. Please adjust your bag.';
         gharLoadStock(function () { renderCart(); });
+      } else if (out.error === 'gift_invalid') {
+        status.textContent = 'Something in one of your gift sets is no longer available. Please remove that set and build it again.';
       } else if (out.error === 'payments_off') {
         status.textContent = 'Online payment is briefly unavailable. Please try again in a little while, or email dimple@ghar.nl.';
       } else {

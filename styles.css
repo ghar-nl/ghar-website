@@ -1190,3 +1190,144 @@ nav.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45
   .st-journey,.st-print,.hands-band,.nos-grid-wrap{padding-left:20px;padding-right:20px}
 }
 @media(max-width:560px){.st-steps,.st-videos,.nos-grid{grid-template-columns:1fr}}
+
+/* ── GIFT SET BUILDER (giftsets.html, Dec 2026) ─────────────── */
+.gs-section{padding:56px 52px 0;}
+.gs-step{display:flex;align-items:center;gap:12px;font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--blue-dark);margin-bottom:24px;}
+.gs-step span{width:34px;height:34px;border-radius:50%;background:var(--terra);color:#fff;font-family:'Jost',sans-serif;font-size:0.95rem;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.gs-step small{font-family:'Jost',sans-serif;font-size:0.85rem;color:var(--text-soft);font-weight:300;}
+.gs-sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.gs-set{background:var(--white);padding:26px 24px 24px;border:1px solid rgba(20,54,89,0.08);border-top:3px solid var(--almond);cursor:pointer;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s;}
+.gs-set:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(20,54,89,0.08);}
+.gs-set.on{border-top-color:var(--terra);box-shadow:0 10px 30px rgba(192,122,96,0.18);}
+.gs-set-price{font-family:'Playfair Display',serif;font-size:2rem;color:var(--terra);line-height:1;margin-bottom:12px;}
+.gs-set h3{font-size:1.35rem;font-weight:500;color:var(--blue-dark);}
+.gs-set-mean{font-family:'Playfair Display',serif;font-style:italic;color:var(--text-mid);font-size:0.95rem;margin:2px 0 12px;}
+.gs-set-blurb{font-size:0.88rem;color:var(--text-mid);font-weight:300;line-height:1.65;margin-bottom:14px;}
+.gs-set ul{list-style:none;display:grid;gap:6px;margin-bottom:20px;font-size:0.88rem;color:var(--text);font-weight:300;}
+.gs-set li{padding-left:18px;position:relative;}
+.gs-set li::before{content:'';position:absolute;left:2px;top:7px;width:7px;height:7px;background:var(--terra);transform:rotate(45deg);}
+.gs-set li i{color:var(--text-soft);font-size:0.8rem;}
+.gs-set li.gs-gift{color:var(--terra);}
+.gs-set .btn-add{margin-top:auto;align-self:flex-start;padding:11px 20px;}
+.gs-set.on .btn-add{background:var(--terra);}
+
+.gs-build{padding-top:64px;}
+.gs-build-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:40px;align-items:start;}
+.gs-slot{margin-bottom:40px;}
+.gs-slot-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid rgba(20,54,89,0.1);}
+.gs-slot-num{width:28px;height:28px;border-radius:50%;border:1px solid var(--terra);color:var(--terra);display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;flex:none;}
+.gs-slot.done .gs-slot-num{background:var(--terra);color:#fff;}
+.gs-slot-head h3{font-size:1.15rem;font-weight:500;color:var(--blue-dark);}
+.gs-slot-head h3 i{font-family:'Jost',sans-serif;font-style:normal;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-soft);margin-left:8px;font-weight:400;}
+.gs-slot-count{margin-left:auto;font-size:0.8rem;color:var(--text-mid);font-weight:300;}
+.gs-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+.gs-tile{position:relative;}
+.gs-tile-btn{width:100%;background:var(--white);border:1px solid rgba(20,54,89,0.08);padding:0 0 12px;cursor:pointer;text-align:left;font-family:'Jost',sans-serif;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s,border-color .15s;}
+.gs-tile-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,54,89,0.1);}
+.gs-tile.picked .gs-tile-btn{border-color:var(--terra);box-shadow:0 0 0 2px var(--terra) inset;}
+.gs-tile.sold .gs-tile-btn{cursor:default;opacity:.55;}
+.gs-tile-img{position:relative;margin-bottom:10px;}
+.gs-tile-img .photo{aspect-ratio:1/1;}
+.gs-tile-img .photo-fit{background:#2b2b22;}
+.gs-tile-img .photo-fit .card-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.8);transform:scale(1.15);}
+.gs-tile-img .photo-fit .card-fit{position:absolute;top:50%;left:50%;width:calc(var(--z,1) * 100%);height:auto;object-fit:fill;transform:translate(calc(-1 * var(--fx,50%)),-50%);}
+.gs-tile-badge{position:absolute;left:8px;top:8px;background:var(--terra);color:#fff;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px;}
+.gs-tile-badge.sold{background:var(--blue-dark);}
+.gs-tile-name{font-size:0.86rem;color:var(--blue-dark);font-weight:500;padding:0 12px;line-height:1.3;}
+.gs-tile-meta{font-size:0.75rem;color:var(--text-soft);font-weight:300;padding:2px 12px 8px;}
+.gs-tile-add{margin-top:auto;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--terra);padding:0 12px;}
+.gs-tile.picked .gs-tile-add{color:var(--blue-dark);}
+.gs-tile-minus{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:none;background:var(--white);color:var(--blue-dark);font-size:1.1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.18);}
+.gs-tile-minus:hover{background:var(--terra);color:#fff;}
+
+.gs-side{position:sticky;top:92px;background:var(--white);border:1px solid rgba(20,54,89,0.08);padding:22px 22px 24px;}
+.gs-bag-art{position:relative;width:240px;height:290px;margin:-6px auto 6px;}
+.gs-bag-back,.gs-bag-front{position:absolute;left:0;width:240px;}
+.gs-bag-back{top:0;height:290px;}
+.gs-bag-front{bottom:0;height:190px;z-index:5;overflow:visible;filter:drop-shadow(0 6px 10px rgba(20,54,89,0.12));}
+.gs-bag-items{position:absolute;left:26px;right:26px;top:34px;height:112px;z-index:3;}
+.gs-bag-item{position:absolute;bottom:var(--y,0);width:66px;height:88px;transform:rotate(var(--r,0deg));box-shadow:0 2px 8px rgba(0,0,0,0.2);border:3px solid #fff;background:var(--almond);overflow:hidden;transition:left .35s ease;}
+.gs-bag-item img{width:100%;height:100%;object-fit:cover;}
+.gs-bag-item.round{width:50px;height:50px;border-radius:50%;}
+.gs-bag-item.drop{animation:gsDrop .55s cubic-bezier(.3,1.4,.6,1) both;}
+@keyframes gsDrop{from{transform:translateY(-110px) rotate(var(--r,0deg));opacity:0;}to{transform:translateY(0) rotate(var(--r,0deg));opacity:1;}}
+.gs-bag-label{position:absolute;left:0;right:0;bottom:16px;z-index:6;text-align:center;font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;color:var(--blue-dark);}
+.gs-bag-art.wiggle{animation:gsWiggle .45s ease;}
+@keyframes gsWiggle{0%,100%{transform:rotate(0);}30%{transform:rotate(-3deg) translateY(2px);}65%{transform:rotate(2deg);}}
+.gs-bag-art.sent{animation:gsSent .8s ease;}
+@keyframes gsSent{0%{transform:scale(1);}35%{transform:scale(1.06) translateY(-8px);}100%{transform:scale(1);}}
+.gs-ghost{position:fixed;z-index:900;object-fit:cover;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,0.25);pointer-events:none;}
+.gs-side-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.gs-side-head h2{font-size:1.3rem;font-weight:500;color:var(--blue-dark);}
+.gs-mean{font-family:'Playfair Display',serif;font-style:italic;font-size:0.88rem;color:var(--text-mid);}
+.gs-price{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--terra);line-height:1;}
+.gs-progress{height:6px;background:var(--almond);margin:16px 0 6px;overflow:hidden;}
+.gs-progress span{display:block;height:100%;background:var(--terra);width:0;transition:width .4s ease;}
+.gs-progress-txt{font-size:0.78rem;color:var(--text-mid);font-weight:300;}
+.gs-list{list-style:none;margin:14px 0 12px;display:grid;gap:6px;font-size:0.85rem;font-weight:300;}
+.gs-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(20,54,89,0.12);}
+.gs-list li.have span::before{content:'✓ ';color:var(--terra);}
+.gs-list li.gift{color:var(--terra);}
+.gs-list li.empty a{color:var(--text-soft);text-decoration:none;}
+.gs-list li.empty a:hover{color:var(--terra);}
+.gs-list li.empty a::before{content:'○ ';}
+.gs-list button{background:none;border:none;cursor:pointer;color:var(--text-soft);font-size:1.1rem;line-height:1;padding:0 4px;}
+.gs-list button:hover{color:var(--terra);}
+.gs-worth{font-size:0.82rem;color:var(--text-mid);font-weight:300;margin-bottom:16px;line-height:1.6;}
+.gs-worth strong{color:var(--terra);font-weight:500;}
+.gs-cta{width:100%;border:none;cursor:pointer;font-family:'Jost',sans-serif;}
+.gs-cta:disabled{background:var(--almond);color:var(--text-mid);cursor:default;}
+.gs-side.full .gs-cta:not(:disabled){animation:gsPulse 1.6s ease 2;}
+@keyframes gsPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,122,96,0.5);}50%{box-shadow:0 0 0 10px rgba(192,122,96,0);}}
+.gs-msg{font-size:0.82rem;color:var(--terra);margin-top:10px;min-height:1em;}
+.gs-done{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px;}
+.gs-again{background:none;border:none;cursor:pointer;color:var(--blue-mid);font-family:'Jost',sans-serif;font-size:0.85rem;text-decoration:underline;}
+.gs-foot{padding:24px 52px 80px;}
+.gs-foot p{font-size:0.85rem;color:var(--text-mid);font-weight:300;line-height:1.7;max-width:640px;}
+.gs-foot a{color:var(--terra);}
+
+/* gift set lines in cart.html */
+.cart-giftset .cart-thumb{position:relative;}
+.cart-gift-tag{position:absolute;left:0;right:0;bottom:0;background:var(--terra);color:#fff;font-size:0.55rem;letter-spacing:0.1em;text-transform:uppercase;text-align:center;padding:2px 0;}
+.cart-gift-mean{font-family:'Playfair Display',serif;font-style:italic;font-weight:400;color:var(--text-mid);font-size:0.85rem;}
+.cart-gift-list{list-style:none;margin:4px 0 10px;font-size:0.78rem;color:var(--text-mid);font-weight:300;line-height:1.6;}
+.cart-gift-list li::before{content:'· ';color:var(--terra);}
+a.cart-remove{text-decoration:none;border-left:none;padding-left:0;}
+
+@media(max-width:900px){
+  .gs-section{padding:40px 24px 0;}
+  .gs-foot{padding:24px 24px 60px;}
+  .gs-sets{grid-template-columns:1fr;}
+  .gs-build-grid{grid-template-columns:minmax(0,1fr);gap:24px;}
+  .gs-step{flex-wrap:wrap;font-size:1.3rem;}
+  .gs-step small{flex-basis:100%;padding-left:46px;margin-top:-6px;}
+  /* the bag becomes a bar pinned to the bottom of the screen */
+  .gs-side{position:sticky;bottom:0;top:auto;order:2;z-index:50;padding:10px 14px 12px;box-shadow:0 -6px 20px rgba(20,54,89,0.12);display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;}
+  .gs-bag-art{width:240px;height:290px;margin:0;transform:scale(.5);transform-origin:top left;margin-bottom:-145px;margin-right:-120px;}
+  .gs-bag-art.wiggle,.gs-bag-art.sent{animation:none;}
+  .gs-bag-label{display:none;}
+  .gs-side-head h2{font-size:1rem;}
+  .gs-mean,.gs-list,.gs-worth{display:none;}
+  .gs-price{font-size:1.25rem;}
+  .gs-progress{margin:8px 0 4px;}
+  .gs-cta{padding:12px 10px;margin-top:8px;}
+  .gs-done{margin-top:4px;gap:10px;}
+  .gs-done .btn-dark{padding:10px 16px;}
+  .gs-msg{margin-top:4px;min-height:0;}
+}
+/* gift set teaser on shop.html */
+.gs-promo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--blue-dark);color:#fff;text-decoration:none;padding:18px 26px 18px 18px;margin:-24px 0 48px;transition:background .2s;}
+.gs-promo:hover{background:var(--blue-mid);}
+.gs-promo-imgs{display:flex;}
+.gs-promo-imgs img{width:64px;height:64px;object-fit:cover;border:2px solid #fff;margin-left:-14px;transform:rotate(-4deg);}
+.gs-promo-imgs img:first-child{margin-left:0;}
+.gs-promo-imgs img:nth-child(2){transform:rotate(3deg) translateY(-4px);}
+.gs-promo-text{display:flex;flex-direction:column;gap:2px;}
+.gs-promo .s-tag{color:var(--terra-light);margin-bottom:4px;}
+.gs-promo .s-tag::before{background:var(--terra-light);}
+.gs-promo strong{font-family:'Playfair Display',serif;font-weight:400;font-size:1.3rem;}
+.gs-promo-text > span:last-child{font-size:0.85rem;font-weight:300;color:rgba(255,255,255,0.7);}
+.gs-promo-go{font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--terra-light);white-space:nowrap;}
+@media(max-width:700px){.gs-promo{grid-template-columns:1fr;gap:12px;padding:18px;margin-top:-28px;}}
+.gs-done[hidden]{display:none;}

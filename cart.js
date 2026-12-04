@@ -738,6 +738,43 @@ const GHAR_TOTE_DESC = [
 ];
 GHAR_STOCK_GROUPS.totebag.ids.forEach(function (id) { GHAR_PRODUCTS[id].desc = GHAR_TOTE_DESC; });
 
+/* ── Gift sets (Dec 2026) ──
+   Built on giftsets.html: the buyer picks a set, then fills each slot with
+   pieces from the listed ids. Fixed set price; 2 coasters always go in as our
+   gift. Strict JSON on purpose: the Apps Script reads this block from the live
+   site to check the picks and charge the set price, so keep the
+   `]; // end GHAR_GIFT_SETS` marker and double quotes. `count` = how many
+   pieces the slot takes (the same piece may be picked more than once). */
+const GHAR_GIFT_SETS = [
+  { "id": "thoda", "name": "Thoda sa Ghar", "meaning": "a little bit of home", "price": 60,
+    "blurb": "A cushion for the sofa, a pouch for every day and napkins for the table. A little bit of home to give.",
+    "slots": [
+      { "key": "cushion", "label": "Cushion cover", "room": "Living room", "count": 1,
+        "ids": ["delftpur-cushion", "gulabi-cushion", "haldi-cushion", "nostalgia-rani", "nostalgia-chameli-pink", "nostalgia-chameli-ivory", "largecushion", "marigold", "rivervine", "stone", "forest", "golden"] },
+      { "key": "pouch", "label": "Everyday pouch", "room": "Bedroom", "count": 1, "ids": ["gulabi-pouch", "delftpur-pouch"] },
+      { "key": "napkins", "label": "Napkins, set of 2", "room": "Dining table", "count": 1, "ids": ["gulabi-napkin", "napkin-set2"] }
+    ] },
+  { "id": "apna", "name": "Apna Ghar", "meaning": "our own home", "price": 80,
+    "blurb": "Everything in Thoda sa Ghar, plus a table runner, so the whole table is dressed.",
+    "slots": [
+      { "key": "cushion", "label": "Cushion cover", "room": "Living room", "count": 1,
+        "ids": ["delftpur-cushion", "gulabi-cushion", "haldi-cushion", "nostalgia-rani", "nostalgia-chameli-pink", "nostalgia-chameli-ivory", "largecushion", "marigold", "rivervine", "stone", "forest", "golden"] },
+      { "key": "pouch", "label": "Everyday pouch", "room": "Bedroom", "count": 1, "ids": ["gulabi-pouch", "delftpur-pouch"] },
+      { "key": "runner", "label": "Table runner", "room": "Dining table", "count": 1, "ids": ["gulabi-runner", "haldi-runner", "runner"] },
+      { "key": "napkins", "label": "Napkins, set of 2", "room": "Dining table", "count": 1, "ids": ["gulabi-napkin", "napkin-set2"] }
+    ] },
+  { "id": "poora", "name": "Poora Ghar", "meaning": "the whole home", "price": 100,
+    "blurb": "Two cushion covers to mix and match, a runner and four table mats. The whole home, from sofa to dinner table.",
+    "slots": [
+      { "key": "cushion", "label": "Cushion covers", "room": "Sofa and bed", "count": 2,
+        "ids": ["delftpur-cushion", "gulabi-cushion", "haldi-cushion", "nostalgia-rani", "nostalgia-chameli-pink", "nostalgia-chameli-ivory", "largecushion", "marigold", "rivervine", "stone", "forest", "golden"] },
+      { "key": "runner", "label": "Table runner", "room": "Dining table", "count": 1, "ids": ["gulabi-runner", "haldi-runner", "runner"] },
+      { "key": "mats", "label": "Table mats", "room": "Dining table", "count": 4,
+        "ids": ["delftpur-roundmat", "gulabi-roundmat", "haldi-roundmat", "delftpur-rectmat", "gulabi-rectmat", "rectmat", "circlemat"] }
+    ] }
+]; // end GHAR_GIFT_SETS
+const GHAR_GIFT_COASTER = 'coaster-set2';   // the 2 coasters every gift set includes (shown, never charged)
+
 /* ── money formatting ── */
 function gharFmt(n) { return '€' + (Math.round(n * 100) / 100).toFixed(2); }
 /* For a product on a temporary discount (p.wasPrice set), shows the old price
@@ -785,14 +822,70 @@ function gharSaveCart(cart) {
   localStorage.setItem('gharCart', JSON.stringify(cart));
   gharUpdateBadge();
 }
-function gharCartCount() {
+/* loose pieces only (no gift sets) */
+function gharItemsCount() {
   return Object.values(gharCart()).reduce(function (a, b) { return a + b; }, 0);
 }
-function gharCartTotal() {
+function gharItemsTotal() {
   const cart = gharCart();
   return Object.keys(cart).reduce(function (sum, id) {
     return sum + gharLineTotal(id, cart[id]);
   }, 0);
+}
+/* everything in the bag: each gift set counts as one item */
+function gharCartCount() { return gharItemsCount() + gharGiftBag().length; }
+function gharCartTotal() {
+  return gharItemsTotal() + gharGiftBag().reduce(function (sum, g) { return sum + gharGiftSet(g.set).price; }, 0);
+}
+
+/* ── gift sets in the bag ──
+   localStorage "gharGiftSets" = [{ set: 'thoda', picks: { cushion: ['gulabi-cushion'], ... } }] */
+function gharGiftSet(id) {
+  return GHAR_GIFT_SETS.find(function (s) { return s.id === id; }) || null;
+}
+function gharGiftPickable(id) {
+  const p = GHAR_PRODUCTS[id];
+  return !!p && !p.comingSoon && !p.notForSale;
+}
+function gharGiftValid(g) {
+  const s = g && gharGiftSet(g.set);
+  if (!s || !g.picks) return false;
+  return s.slots.every(function (sl) {
+    const picks = g.picks[sl.key];
+    return Array.isArray(picks) && picks.length === sl.count && picks.every(function (id) {
+      return sl.ids.indexOf(id) !== -1 && gharGiftPickable(id);
+    });
+  });
+}
+function gharGiftBag() {
+  let a;
+  try { a = JSON.parse(localStorage.getItem('gharGiftSets')) || []; } catch (e) { return []; }
+  return Array.isArray(a) ? a.filter(gharGiftValid) : [];
+}
+function gharSaveGiftBag(a) {
+  localStorage.setItem('gharGiftSets', JSON.stringify(a));
+  gharUpdateBadge();
+}
+function gharRemoveGiftSet(i) {
+  const a = gharGiftBag(); a.splice(i, 1); gharSaveGiftBag(a);
+}
+/* every piece in one gift set, in slot order, e.g. ['gulabi-cushion', 'gulabi-pouch', 'gulabi-napkin'] */
+function gharGiftPieces(g) {
+  const s = gharGiftSet(g.set);
+  return s ? s.slots.reduce(function (all, sl) { return all.concat(g.picks[sl.key] || []); }, []) : [];
+}
+/* how many of this id the gift sets in the bag already hold */
+function gharGiftUse(id) {
+  return gharGiftBag().reduce(function (n, g) {
+    return n + gharGiftPieces(g).filter(function (x) { return x === id; }).length;
+  }, 0);
+}
+/* what the same pieces (plus the coasters) would cost bought one by one */
+function gharGiftWorth(pieces) {
+  const qty = {};
+  pieces.forEach(function (id) { qty[id] = (qty[id] || 0) + 1; });
+  const coaster = GHAR_PRODUCTS[GHAR_GIFT_COASTER];
+  return Object.keys(qty).reduce(function (sum, id) { return sum + gharLineTotal(id, qty[id]); }, coaster ? coaster.price : 0);
 }
 function gharSetQty(id, qty) {
   const cart = gharCart();
@@ -803,6 +896,7 @@ function gharSetQty(id, qty) {
 }
 function gharClearCart() {
   localStorage.removeItem('gharCart');
+  localStorage.removeItem('gharGiftSets');
   gharUpdateBadge();
 }
 
@@ -812,11 +906,14 @@ function gharTotals(country) {
   /* no country chosen yet → show the Netherlands rate (zone 0) */
   const zone = country ? gharShipZone(country) : GHAR_SHIP_ZONES[0];
   const sub = Math.round(gharCartTotal() * 100) / 100;
-  const promo = gharPromoStored() && sub >= GHAR_PROMO_MIN;
+  const itemsSub = Math.round(gharItemsTotal() * 100) / 100;   // loose pieces only (free-coaster offer)
+  const sets = gharGiftBag().length;
+  /* the discount code doesn't combine with gift sets (they're already priced low) */
+  const promo = gharPromoStored() && sub >= GHAR_PROMO_MIN && sets === 0;
   const discount = promo ? Math.round(sub * GHAR_PROMO_RATE * 100) / 100 : 0;
   const shipping = sub === 0 ? 0 : (sub >= zone.freeMin ? 0 : zone.price);
   const total = Math.round((sub - discount + shipping) * 100) / 100;
-  return { sub: sub, discount: discount, shipping: shipping, total: total, promo: promo, zone: zone, country: country || '' };
+  return { sub: sub, itemsSub: itemsSub, sets: sets, discount: discount, shipping: shipping, total: total, promo: promo, zone: zone, country: country || '' };
 }
 
 /* ── nav badge ── */
@@ -887,6 +984,10 @@ function gharPieceWeight(group, id) {
   return (group.weights && group.weights[id]) || 1;
 }
 function gharEffectiveRemaining(id) {
+  /* pieces already promised to gift sets in this bag aren't free any more */
+  return Math.max(0, gharGroupRemaining(id) - gharGiftUse(id));
+}
+function gharGroupRemaining(id) {
   const group = gharGroupOf(id);
   if (!group) return gharRemaining(id);
   const cart = gharCart();
