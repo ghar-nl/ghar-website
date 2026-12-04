@@ -229,11 +229,11 @@ function renderCart() {
   document.getElementById('sum-discount').textContent = '−' + gharFmt(t.discount);
   document.getElementById('sum-ship').textContent = t.shipping === 0 ? 'FREE' : gharFmt(t.shipping);
   document.getElementById('sum-total').textContent = gharFmt(t.total);
-  // free coasters: one set from €50, two sets from €100 (products, before shipping)
+  // free coasters (sets of 2): one set from €50, two sets from €100 (products, before shipping)
   var gift = document.getElementById('sum-gift');
-  if (t.sub >= 100) gift.innerHTML = '🎁 <strong>Two sets of coasters</strong> will be tucked into your parcel, free.';
-  else if (t.sub >= 50) gift.innerHTML = '🎁 <strong>A set of coasters</strong> comes free in your parcel. Add ' + gharFmt(100 - t.sub) + ' more for a second set.';
-  else gift.innerHTML = 'Add ' + gharFmt(50 - t.sub) + ' more and we\'ll add <strong>a set of coasters</strong> to your parcel, free.';
+  if (t.sub >= 100) gift.innerHTML = '🎁 <strong>Two sets of 2 coasters</strong> (4 in all) will be tucked into your parcel, free.';
+  else if (t.sub >= 50) gift.innerHTML = '🎁 <strong>A set of 2 coasters</strong> comes free in your parcel. Add ' + gharFmt(100 - t.sub) + ' more for a second set.';
+  else gift.innerHTML = 'Add ' + gharFmt(50 - t.sub) + ' more and we\'ll add <strong>a set of 2 coasters</strong> to your parcel, free.';
   if (gharPromoStored()) document.getElementById('promo-input').value = GHAR_PROMO_CODE;
 }
 function gharStripeReturn() {
