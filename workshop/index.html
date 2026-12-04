@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ghar · Block printing workshop</title>
+<link rel="icon" type="image/png" href="../images/site/favicon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Ghar workshop deck (5 Dec 2026). Landscape screens get a 16:9 stage, phones in
+   portrait get a tall 9:16 stage with the same slides stacked. Arrow keys, a
+   clicker, tap/click on the left or right side, or swipe. N = speaker notes. */
+:root{--indigo:#143659;--blue:#1F4E79;--terra:#C07A60;--terra2:#D4917A;--almond:#EFE7E0;--linen:#F4EFEA;--ink:#1A1714;--soft:#5A5450}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1d31;overflow:hidden;font-family:'Jost',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;touch-action:pan-y}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;overflow:hidden}
+.portrait #stage{width:900px;height:1600px}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;padding:62px 96px 70px;background:var(--linen);display:flex;flex-direction:column;overflow:hidden}
+.portrait .slide{padding:70px 56px 110px}
+.slide.active{opacity:1;visibility:visible}
+.slide.dark{background:var(--indigo);color:var(--linen)}
+.slide>*{position:relative}
+.kicker{font-size:22px;letter-spacing:.22em;text-transform:uppercase;color:var(--terra);font-weight:500}
+.dark .kicker{color:var(--terra2)}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:400;color:var(--indigo);line-height:1.08}
+.dark h1,.dark h2,.dark h3{color:var(--linen)}
+h1{font-size:104px}h2{font-size:64px;margin:8px 0 34px}h3{font-size:34px;line-height:1.15}
+.portrait h1{font-size:92px}.portrait h2{font-size:62px;margin-bottom:30px}
+em{font-style:italic;color:var(--terra)}.dark em{color:var(--terra2)}
+p,li{font-size:30px;line-height:1.38;font-weight:300}
+b{font-weight:500}
+.hand{font-family:'Caveat',cursive;font-weight:500;color:var(--terra)}
+.body{flex:1;min-height:0;display:flex;gap:56px;align-items:stretch}
+.portrait .body{flex-direction:column;gap:34px}
+.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:22px}
+.photo{position:relative;overflow:hidden;border-radius:6px;background:var(--almond);flex:1;min-height:0}
+.photo img,.photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 18px 12px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:20px;font-weight:300}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--terra);font-family:'Caveat',cursive;font-size:34px;border:2px dashed rgba(192,122,96,.5);border-radius:6px}
+.cues{list-style:none;display:flex;flex-direction:column;gap:22px}
+.cues li{font-size:36px;font-weight:300;line-height:1.25;padding-left:38px;position:relative;color:var(--ink)}
+.dark .cues li{color:var(--linen)}
+.cues li::before{content:'';position:absolute;left:4px;top:14px;width:14px;height:14px;background:var(--terra);transform:rotate(45deg)}
+.portrait .cues li{font-size:34px}
+.card{background:#fff;border:1px solid rgba(20,54,89,.1);border-radius:8px;padding:26px 28px;box-shadow:0 10px 30px rgba(20,54,89,.07)}
+.num{font-family:'Playfair Display',serif;color:var(--terra);line-height:1}
+.counter{position:absolute;right:34px;bottom:24px;font-size:20px;letter-spacing:.12em;color:var(--soft);z-index:5}
+.dark .counter{color:rgba(244,239,234,.6)}
+.logo{position:absolute;left:96px;bottom:26px;height:46px;opacity:.85}
+.portrait .logo{left:56px;bottom:40px}
+.dark .logo{filter:brightness(0) invert(1);opacity:.7}
+
+/* 1 title */
+.title .body{align-items:center}
+.qrcard{background:var(--linen);border-radius:12px;padding:30px 30px 24px;text-align:center;width:390px;flex:none}
+.portrait .qrcard{align-self:center;width:470px}
+.qrcard img{width:100%;display:block}
+.qrcard p{color:var(--indigo);font-size:24px;margin-top:12px;line-height:1.3}
+.qrcard b{font-size:28px;display:block;margin-top:4px;color:var(--terra)}
+.meta{font-size:28px;color:rgba(244,239,234,.75);margin-top:30px;font-weight:300}
+
+/* 3 timeline */
+.steps{display:flex;flex-direction:column;gap:26px}
+.step{display:flex;gap:22px;align-items:center}
+.dot{width:58px;height:58px;border-radius:50%;border:2px solid var(--terra);color:var(--terra);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:28px;flex:none;background:var(--linen)}
+.step.last .dot{background:var(--terra);color:#fff}
+.step p{font-size:36px}
+.step p small{display:block;font-size:24px;color:var(--soft)}
+
+/* 4 storyboard */
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;flex:1;min-height:0}
+.portrait .board{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.panel{background:#fff;border-radius:10px;border:1px solid rgba(20,54,89,.1);padding:22px 20px;display:flex;flex-direction:column;gap:14px;position:relative}
+.panel .n{position:absolute;top:14px;right:18px;font-family:'Caveat',cursive;font-size:34px;color:var(--terra)}
+.panel svg{width:100%;height:190px;flex:none;margin-top:20px}
+.portrait .panel svg{height:130px}
+.panel p{font-size:28px;line-height:1.3}
+.panel.hl{background:var(--indigo)}.panel.hl p{color:var(--linen)}
+.panel.photo-panel{padding:0;overflow:hidden}
+.panel.photo-panel img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.panel.photo-panel p{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff}
+.portrait .panel.photo-panel{grid-column:span 2}
+
+/* 5 numbers */
+.bars{display:flex;flex-direction:column;gap:18px}
+.bar{display:flex;align-items:center;gap:18px}
+.bar .lab{width:320px;font-size:30px;flex:none}
+.bar .track{flex:1;height:84px;display:flex;border-radius:4px;overflow:hidden}
+.bar .track span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;border-right:2px solid var(--linen)}
+.portrait .bar{flex-direction:column;align-items:stretch;gap:8px}.portrait .bar .lab{width:auto}
+.big{font-family:'Playfair Display',serif;font-size:96px;line-height:1;color:var(--terra)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.portrait .facts{grid-template-columns:1fr}
+.facts .card .num{font-size:66px;display:block;margin-bottom:8px}
+.facts .card p{font-size:27px}
+
+/* 6 history */
+.era{flex:1}
+.era h3{margin-bottom:26px;font-size:42px}
+.era ul{list-style:none;display:flex;flex-direction:column;gap:16px}
+.era li{font-size:32px;display:flex;gap:20px}
+.era li b{font-family:'Playfair Display',serif;font-weight:400;color:var(--terra);font-size:30px;min-width:118px}
+.era.down{opacity:.75}
+
+/* 7 two crafts */
+.ikat-steps{display:flex;gap:14px;align-items:flex-start}
+.ikat-steps div{flex:1;text-align:center}
+.ikat-steps svg{width:84px;height:84px}
+.ikat-steps p{font-size:22px;line-height:1.25;margin-top:4px}
+.ikat-steps .arr{flex:none;width:20px;color:var(--terra);font-size:30px;padding-top:24px}
+
+/* 8 prints */
+.prints{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;flex:1;min-height:0}
+.portrait .prints{grid-template-columns:1fr 1fr}
+.print{display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;border:1px solid rgba(20,54,89,.1)}
+.print .photo{border-radius:0}
+.print .info{padding:18px 20px 20px}
+.print h3{font-size:34px}
+.print .sub{font-size:21px;color:var(--soft);font-weight:300}
+.print .count{margin-top:10px;font-size:30px;color:var(--indigo)}
+.print .count .num{font-size:46px}
+.print .guess{font-family:'Caveat',cursive;font-size:34px;color:var(--terra)}
+
+/* 9 portfolio */
+.mosaic{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px;flex:1.25;min-height:0}
+.mosaic .photo{border-radius:4px}
+.gift{background:var(--indigo);color:var(--linen);border-radius:10px;padding:24px 28px;display:flex;gap:22px;align-items:center}
+.gift p{font-size:28px;color:var(--linen)}
+.gift img{width:120px;height:120px;object-fit:cover;border-radius:50%;flex:none;border:3px solid var(--terra2)}
+
+/* 10 table */
+.table-items{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;flex:1;align-content:center}
+.portrait .table-items{grid-template-columns:1fr 1fr}
+.titem{text-align:center;background:#fff;border-radius:10px;padding:28px 16px;border:1px solid rgba(20,54,89,.1)}
+.titem svg{width:120px;height:120px}
+.titem p{font-size:30px;margin-top:10px}
+.titem small{display:block;font-size:21px;color:var(--soft)}
+
+/* 11 blocks */
+.blockgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;flex:1.2;min-height:0}
+
+/* 12 process */
+.proc{display:flex;flex-direction:column;gap:16px}
+.proc .step p{font-size:32px}
+.proc .dot{width:52px;height:52px;font-size:24px}
+.after{display:flex;gap:16px;margin-top:8px}
+.after span{flex:1;background:var(--almond);border-radius:8px;padding:14px 18px;font-size:23px;line-height:1.3}
+
+/* 13 quiz */
+.quiz{list-style:none;counter-reset:q;display:flex;flex-direction:column;gap:22px}
+.quiz li{counter-increment:q;font-size:36px;display:flex;gap:24px;align-items:baseline;color:var(--linen)}
+.quiz li::before{content:counter(q);font-family:'Playfair Display',serif;color:var(--terra2);font-size:52px;min-width:40px}
+.portrait .quiz li{font-size:33px}
+
+/* notes */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(11,29,49,.96);color:#F4EFEA;padding:16px 26px 20px;font-size:17px;line-height:1.5;display:none;z-index:20}
+#notes.on{display:block}
+#notes p{font-size:17px;margin:4px 0}
+.notes{display:none}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(20,54,89,.85);color:#fff;font-size:14px;padding:7px 16px;border-radius:20px;z-index:15;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 · Welcome + QR -->
+<section class="slide dark title">
+  <p class="kicker">Ghar · Block printing workshop</p>
+  <div class="body">
+    <div class="col" style="justify-content:center">
+      <h1>Pressed in wood,<br><em>printed in cloth.</em></h1>
+      <p class="meta">Saturday 5 December · Kringloop West, Amsterdam</p>
+    </div>
+    <div class="qrcard">
+      <img src="qr.svg" alt="QR code to ghar.nl/workshop">
+      <p>Follow along on your phone<b>ghar.nl/workshop</b></p>
+    </div>
+  </div>
+  <img class="logo" src="../images/site/logo.png" alt="">
+  <div class="notes"><p>Welcome everyone. Thank you for coming on a Saturday morning.</p><p>Not everyone can see this screen, so scan the QR code: the same slides open on your phone. Swipe as we go.</p><p>About 15 minutes of story, then we print.</p></div>
+</section>
+
+<!-- 2 · Dimple and Jaipur -->
+<section class="slide">
+  <p class="kicker">Where it began</p>
+  <h2>Jaipur, <em>and me.</em></h2>
+  <div class="body">
+    <div class="col" style="flex:1.25">
+      <div style="display:flex;gap:12px;flex:1;min-height:0">
+        <div class="photo"><img src="img/me-1.jpg" alt="Dimple block printing" data-ph="me printing"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;flex:.8">
+          <div class="photo"><img src="img/me-2.jpg" alt="Dimple block printing" data-ph="the blocks"></div>
+          <div class="photo"><img src="img/me-3.jpg" alt="Dimple in Jaipur" data-ph="Jaipur"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="justify-content:center">
+      <ul class="cues">
+        <li>My link with Jaipur</li>
+        <li>A block-printing workshop there</li>
+        <li>Dip, press, lift: <span class="hand" style="font-size:44px">like therapy</span></li>
+        <li>I came home and couldn't let it go</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes"><p>Your own story: how your connection with Jaipur grew, the first time you held a block, how calming it felt.</p><p>"I came home with that feeling and I couldn't let it go."</p></div>
+</section>
+
+<!-- 3 · Then Ghar happened -->
+<section class="slide">
+  <p class="kicker">How it started</p>
+  <h2>Then Ghar <em>happened.</em></h2>
+  <div class="body">
+    <div class="col" style="justify-content:center">
+      <div class="steps">
+        <div class="step"><span class="dot">1</span><p>An idea</p></div>
+        <div class="step"><span class="dot">2</span><p>I shared it with Akkriti</p></div>
+        <div class="step"><span class="dot">3</span><p>She joined</p></div>
+        <div class="step last"><span class="dot">4</span><p>Ghar<small>“home”, in Hindi</small></p></div>
+      </div>
+    </div>
+    <div class="col" style="flex:1.1">
+      <div class="photo"><img src="../images/site/home-hero/1.jpg" alt="Dimple and Akkriti"><span class="cap">Dimple & Akkriti</span></div>
+    </div>
+  </div>
+  <div class="notes"><p>"Then I thought about this idea, I shared it with Akkriti, and she joined. And Ghar happened."</p><p>Ghar means home. We make home textiles, printed and woven by hand in India.</p></div>
+</section>
+
+<!-- 4 · The makers' storyboard -->
+<section class="slide">
+  <p class="kicker">The hands behind our pieces</p>
+  <h2>One person's <em>story.</em></h2>
+  <div class="board">
+    <div class="panel"><span class="n">1</span>
+      <svg viewBox="0 0 160 120" fill="none" stroke="#143659" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 100h120"/><path d="M35 100V62l25-20 25 20v38"/><path d="M53 100V80h14v20"/><path d="M95 100V70l18-14 18 14v30"/><circle cx="132" cy="30" r="10" stroke="#C07A60"/><path d="M15 100c5-14 10-14 15 0M140 100c3-10 8-10 11 0" stroke="#C07A60"/></svg>
+      <p>A young person from a village</p></div>
+    <div class="panel"><span class="n">2</span>
+      <svg viewBox="0 0 160 120" fill="none" stroke="#143659" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="22" width="104" height="80" rx="4"/><path d="M28 44h104M28 84h104"/><path d="M44 44v40M56 44v40M68 44v40M80 44v40M92 44v40M104 44v40M116 44v40" stroke="#C07A60" stroke-width="2"/><path d="M18 64h20M122 64h20"/></svg>
+      <p>Joins a handloom school and learns the craft</p></div>
+    <div class="panel"><span class="n">3</span>
+      <svg viewBox="0 0 160 120" fill="none" stroke="#143659" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="44" r="16"/><path d="M50 106c4-26 56-26 60 0"/><path d="M112 22c0-10 18-10 18 0 0 8-9 8-9 16" stroke="#C07A60"/><circle cx="121" cy="48" r="1.5" fill="#C07A60" stroke="#C07A60"/><path d="M36 26c0-8 14-8 14 0 0 6-7 6-7 12" stroke="#C07A60"/><circle cx="43" cy="46" r="1.2" fill="#C07A60" stroke="#C07A60"/></svg>
+      <p>Then: <span class="hand" style="font-size:34px">now what?</span></p></div>
+    <div class="panel"><span class="n">4</span>
+      <svg viewBox="0 0 160 120" fill="none" stroke="#143659" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 52h30l18 14c4 4 0 10-5 7l-12-8"/><path d="M138 52h-30l-22 18c-4 4 0 10 5 7"/><path d="M60 80l8 7c4 3 9-2 5-6M70 76l9 8c4 3 9-2 5-6M82 74l7 6c4 3 8-2 5-6"/><path d="M52 52l18-10h18" /><rect x="58" y="12" width="44" height="22" rx="3" stroke="#C07A60"/><path d="M66 20h28M66 26h18" stroke="#C07A60"/></svg>
+      <p>Our partners give steady work, and help them start their own business</p></div>
+    <div class="panel photo-panel"><img src="../images/craft/1.jpeg" alt="A printer at work"><p>Our designs, made by their hands</p></div>
+  </div>
+  <div class="notes"><p>Our partner in India is a not-for-profit that grew out of a handloom school. Young people come from villages, learn the craft, and then often don't know what to do next.</p><p>The organisation gives them long-term work and helps them start their own small business. We send our designs, they make them by hand, and we buy directly: no wholesale market.</p><p>Name them aloud if you like; we keep their name off the website.</p></div>
+</section>
+
+<!-- 5 · Numbers -->
+<section class="slide">
+  <p class="kicker">Why it matters</p>
+  <h2>A craft of <em>millions of hands.</em></h2>
+  <div class="body" style="flex-direction:column;gap:44px;justify-content:center">
+    <div class="bars">
+      <div class="bar"><span class="lab">Women working in Indian handloom</span><div class="track"><span style="flex:1;background:var(--terra);font-size:26px">2.5 million</span></div></div>
+      <div class="bar"><span class="lab">Everyone living in…</span><div class="track"><span style="flex:94;background:var(--indigo)">Amsterdam</span><span style="flex:67;background:var(--blue)">Rotterdam</span><span style="flex:57;background:#2E6496">The Hague</span><span style="flex:38;background:#5A86B0">Utrecht</span></div></div>
+    </div>
+    <div class="facts">
+      <div class="card"><span class="num">€3.65 bn</span><p>Handmade goods India sells abroad in a year</p></div>
+      <div class="card"><span class="num">5th</span><p>The Netherlands is India's 5th-biggest buyer of handicrafts</p></div>
+      <div class="card"><span class="num">+40%</span><p>Indian home textiles arriving here, in just two years</p></div>
+    </div>
+  </div>
+  <div class="notes"><p>2.5 million women work in Indian handloom: about everyone in Amsterdam, Rotterdam, The Hague and Utrecht together. Nearly 3 in 4 handloom workers are women.</p><p>India's handicraft exports: ₹32,759 crore ≈ €3.65 billion (2023-24). The Netherlands is the 5th-biggest buyer, about €166 million.</p><p>Dutch customs: Indian home textiles €123 m (2023) → €174 m (2025).</p><p>Sources: Handloom Census 2019-20, CBS 2026, EPCH, Eurostat.</p></div>
+</section>
+
+<!-- 6 · Almost lost -->
+<section class="slide">
+  <p class="kicker">A craft that came back</p>
+  <h2>Almost lost, <em>loved again.</em></h2>
+  <div class="body" style="align-items:center">
+    <div class="era down">
+      <h3>Machines took over</h3>
+      <ul>
+        <li><b>1783</b>Roller printing: miles of cloth, no hands</li>
+        <li><b>1900s</b>Screen printing and chemical dyes</li>
+      </ul>
+    </div>
+    <div class="era">
+      <h3><em>…but hands came back</em></h3>
+      <ul>
+        <li><b>1952</b>India sets up a board to support its craftspeople</li>
+        <li><b>1970</b>In Jaipur, designers work with village printers again</li>
+        <li><b>Today</b>Protected names: Sanganer, Bagru, Ajrakh…</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes"><p>Roller printing (1783) and later screen printing made block printing almost disappear. In Sanganer, screens largely replaced blocks.</p><p>1952: All India Handicrafts Board (Kamaladevi Chattopadhyay). 1970: Anokhi in Jaipur works with village printers. 2008-2024: GI tags protect Bagh, Sanganer, Bagru, Kutch Ajrakh.</p><p>Every piece bought by hand keeps it alive.</p></div>
+</section>
+
+<!-- 7 · Block print vs ikat -->
+<section class="slide">
+  <p class="kicker">Two crafts at Ghar</p>
+  <h2>On the cloth, <em>or in the thread.</em></h2>
+  <div class="body">
+    <div class="col">
+      <div class="photo"><img src="../images/craft/6.jpeg" alt="Blocks on printed cloth"><span class="cap">Block print</span></div>
+      <p><b>Block print:</b> the pattern is pressed <em>on</em> finished cloth.</p>
+    </div>
+    <div class="col">
+      <div class="photo"><img src="../images/craft/ikat/1.jpg" alt="Red ikat table mat"><span class="cap">Ikat</span></div>
+      <p><b>Ikat:</b> the pattern is dyed <em>into</em> the thread, before weaving.</p>
+      <div class="ikat-steps">
+        <div><svg viewBox="0 0 84 84" fill="none" stroke="#143659" stroke-width="3" stroke-linecap="round"><path d="M14 20h56M14 34h56M14 48h56M14 62h56"/><rect x="34" y="14" width="14" height="54" rx="3" fill="#C07A60" stroke="#C07A60"/></svg><p>Tie</p></div>
+        <span class="arr">→</span>
+        <div><svg viewBox="0 0 84 84" fill="none" stroke="#143659" stroke-width="3" stroke-linecap="round"><path d="M16 30h52l-6 40H22z" fill="#C07A60" fill-opacity=".25"/><path d="M28 30c0-14 10-18 14-8M50 30c0-14 10-18 14-8"/></svg><p>Dye</p></div>
+        <span class="arr">→</span>
+        <div><svg viewBox="0 0 84 84" fill="none" stroke-width="3" stroke-linecap="round"><path d="M14 20h20M48 20h22M14 34h20M48 34h22M14 48h20M48 48h22M14 62h20M48 62h22" stroke="#C07A60"/><path d="M34 20h14M34 34h14M34 48h14M34 62h14" stroke="#143659"/></svg><p>Untie</p></div>
+        <span class="arr">→</span>
+        <div><svg viewBox="0 0 84 84" fill="none" stroke="#143659" stroke-width="2.5"><path d="M16 14v56M26 14v56M36 14v56M46 14v56M56 14v56M66 14v56"/><path d="M12 26h60M12 40h60M12 54h60" stroke="#C07A60" stroke-width="4"/></svg><p>Weave</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><p>Block print: you print on top of finished cloth. Ikat: the pattern exists before the cloth does.</p><p>Threads are stretched, tied tight where colour must not go, dyed, untied, and only then woven on a handloom. The soft, feathered edge is the mark of hand-tied thread. Days to weeks for one length of cloth.</p></div>
+</section>
+
+<!-- 8 · Our prints and their blocks -->
+<section class="slide">
+  <p class="kicker">Our prints</p>
+  <h2>Every print, <em>block by block.</em></h2>
+  <div class="prints">
+    <div class="print"><div class="photo"><img src="../images/products/delftpur-cushion/1.jpg" alt="Delftpur cushion"></div><div class="info"><h3>Delftpur</h3><p class="sub">blue & white</p><p class="count" data-count="delftpur"></p></div></div>
+    <div class="print"><div class="photo"><img src="../images/products/gulabi-cushion/1.jpg" alt="Gulabi cushion"></div><div class="info"><h3>Gulabi</h3><p class="sub">peach & rose</p><p class="count" data-count="gulabi"></p></div></div>
+    <div class="print"><div class="photo"><img src="../images/products/haldi-cushion/1.jpg" alt="Haldi cushion"></div><div class="info"><h3>Haldi</h3><p class="sub">mustard edge</p><p class="count" data-count="haldi"></p></div></div>
+    <div class="print"><div class="photo"><img src="../images/products/runner/1.jpg" alt="Ikat runner"></div><div class="info"><h3>Ikat</h3><p class="sub">red, handwoven</p><p class="count" data-count="ikat"></p></div></div>
+  </div>
+  <div class="notes"><p>Each colour needs its own block, and every repeat is lined up by eye.</p><p>Ask the room to guess the number of blocks before you tell them. For ikat: how many hours of work went into it.</p></div>
+</section>
+
+<!-- 9 · Portfolio + coaster gift -->
+<section class="slide">
+  <p class="kicker">Our pieces</p>
+  <h2>All here today, <em>for you.</em></h2>
+  <div class="body">
+    <div class="mosaic">
+      <div class="photo"><img src="../images/products/gulabi-runner/1.jpg" alt=""></div>
+      <div class="photo"><img src="../images/products/delftpur-pouch/3.jpg" alt=""></div>
+      <div class="photo"><img src="../images/products/nostalgia-rani/1.jpg" alt=""></div>
+      <div class="photo"><img src="../images/products/delftpur-rectmat/5.jpg" alt=""></div>
+      <div class="photo"><img src="../images/products/largecushion/1.jpg" alt=""></div>
+      <div class="photo"><img src="../images/products/delftpur-apron/1.jpg" alt=""></div>
+    </div>
+    <div class="col" style="justify-content:center;gap:28px">
+      <ul class="cues">
+        <li>The catalogue is in your hands</li>
+        <li>Everything is here, in our suitcases</li>
+        <li>Just ask Dimple or Akkriti</li>
+      </ul>
+      <div class="gift"><img src="../images/products/gulabi-coaster/5.jpg" alt=""><p>Our gift to you: <b>a set of coasters.</b> Pick your favourite colour and take it home.</p></div>
+    </div>
+  </div>
+  <div class="notes"><p>Hand out the catalogue now. "We packed everything and brought it for you. If you like something, just ask: we take it out of the suitcase for you."</p><p>Coasters in front of each guest: choose your colour, it's yours.</p><p>Gift sets from €60, set deals on cushions and mats.</p></div>
+</section>
+
+<!-- 10 · On your table -->
+<section class="slide">
+  <p class="kicker">Now, your turn</p>
+  <h2>On your <em>table.</em></h2>
+  <div class="table-items">
+    <div class="titem"><svg viewBox="0 0 120 120" fill="none" stroke="#143659" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M28 44h64l-6 60H34z"/><path d="M44 44c0-26 32-26 32 0"/></svg><p>Tote bag<small>100% cotton, yours</small></p></div>
+    <div class="titem"><svg viewBox="0 0 120 120" fill="none" stroke="#143659" stroke-width="3.5" stroke-linejoin="round"><path d="M60 18c26 0 44 16 44 38 0 14-12 14-20 12-8-2-14 6-10 14 4 9-4 18-16 18-26 0-44-18-44-42s20-40 46-40z"/><circle cx="40" cy="48" r="7" fill="#C07A60" stroke="none"/><circle cx="60" cy="36" r="7" fill="#1F4E79" stroke="none"/><circle cx="80" cy="44" r="7" fill="#D4A72C" stroke="none"/><circle cx="38" cy="72" r="7" fill="#7A3E6E" stroke="none"/></svg><p>Palette<small>for your colours</small></p></div>
+    <div class="titem"><svg viewBox="0 0 120 120" fill="none" stroke="#143659" stroke-width="3.5" stroke-linejoin="round"><rect x="24" y="44" width="22" height="52" rx="4" fill="#C07A60" fill-opacity=".35"/><rect x="50" y="34" width="22" height="62" rx="4" fill="#1F4E79" fill-opacity=".35"/><rect x="76" y="50" width="22" height="46" rx="4" fill="#D4A72C" fill-opacity=".45"/><path d="M28 44v-8h14v8M54 34v-8h14v8M80 50v-8h14v8"/></svg><p>Colours<small>fabric paint</small></p></div>
+    <div class="titem"><svg viewBox="0 0 120 120" fill="none" stroke="#143659" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M46 20h28v28H46z"/><rect x="26" y="48" width="68" height="36" rx="4"/><path d="M34 84l8 14 8-14 8 14 8-14 8 14 8-14" stroke="#C07A60"/></svg><p>Blocks<small>hand-carved wood</small></p></div>
+    <div class="titem"><svg viewBox="0 0 120 120" fill="none" stroke="#143659" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M60 16v54"/><rect x="42" y="70" width="36" height="34" rx="8" fill="#D4A72C" fill-opacity=".45"/></svg><p>Sponge brush<small>to colour the block</small></p></div>
+  </div>
+  <div class="notes"><p>Everything you need is in front of you: one tote bag each, a palette, colours, blocks, and a sponge brush.</p><p>The cardboard inside the bag stops paint going through.</p></div>
+</section>
+
+<!-- 11 · The blocks -->
+<section class="slide">
+  <p class="kicker">Pick one up</p>
+  <h2>Meet the <em>blocks.</em></h2>
+  <div class="body">
+    <div class="blockgrid">
+      <div class="photo"><img src="../images/blocks/07-sunburst-1.jpg" alt=""></div>
+      <div class="photo"><img src="../images/blocks/04-flower-vine-jaal-1.jpg" alt=""></div>
+      <div class="photo"><img src="../images/blocks/10-endless-knot-1.jpg" alt=""></div>
+      <div class="photo"><img src="../images/blocks/16-triangle-waves-1.jpg" alt=""></div>
+    </div>
+    <div class="col" style="justify-content:center">
+      <ul class="cues">
+        <li>Hard wood, often teak or sheesham</li>
+        <li>Carved by hand, with tiny chisels</li>
+        <li>One block: up to <b>a week</b> of work</li>
+        <li>Big ones fill, small ones scatter, thin ones make borders</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes"><p>Pass a few around. Feel the carving. Some print a whole area, some are single motifs, some are made for borders.</p><p>These came with us from Jaipur.</p></div>
+</section>
+
+<!-- 12 · How we print -->
+<section class="slide">
+  <p class="kicker">How we print</p>
+  <h2>Colour, press, <em>lift, repeat.</em></h2>
+  <div class="body">
+    <div class="col" style="justify-content:center">
+      <div class="proc">
+        <div class="step"><span class="dot">1</span><p>Take a block</p></div>
+        <div class="step"><span class="dot">2</span><p>Colour it with the sponge brush</p></div>
+        <div class="step"><span class="dot">3</span><p>Press, hard: <span class="hand" style="font-size:40px">arm workout!</span></p></div>
+        <div class="step"><span class="dot">4</span><p>Lift straight up</p></div>
+        <div class="step last"><span class="dot">5</span><p>Repeat: any pattern you like</p></div>
+      </div>
+      <div class="after"><span>It dries fast in this warm room</span><span>Then the back? Totally up to you</span></div>
+    </div>
+    <div class="col" style="flex:.85">
+      <div class="photo"><video src="../images/craft/loop.mp4" autoplay muted loop playsinline poster="../images/craft/1.jpeg"></video></div>
+    </div>
+  </div>
+  <div class="notes"><p>Thin, even layer of colour, not a puddle. Press straight down, count to three, lift straight up, don't slide.</p><p>Wipe the block when you change colour. Mistakes are what make it handmade.</p><p>At home: iron on the back, cotton setting, no steam, a few minutes, to fix the colour. Wash inside out at 40°C or lower.</p></div>
+</section>
+
+<!-- 13 · Quiz -->
+<section class="slide dark">
+  <p class="kicker">Just for fun</p>
+  <h2>Quick <em>quiz.</em></h2>
+  <ol class="quiz">
+    <li>What does “Ghar” mean?</li>
+    <li>What are our printing blocks made of?</li>
+    <li>In ikat, what is dyed first: the thread or the cloth?</li>
+    <li>2.5 million women work in Indian handloom. As many people as live in which four Dutch cities?</li>
+    <li>Which Dutch city’s blue tiles inspired our Delftpur print?</li>
+  </ol>
+  <img class="logo" src="../images/site/logo.png" alt="">
+  <div class="notes"><p>Answers: 1 Home. 2 Wood (teak or sheesham). 3 The thread. 4 Amsterdam, Rotterdam, The Hague, Utrecht. 5 Delft.</p></div>
+</section>
+
+<!-- 14 · Thank you -->
+<section class="slide dark title">
+  <p class="kicker">Thank you</p>
+  <div class="body">
+    <div class="col" style="justify-content:center">
+      <h1>Thank you for<br><em>printing with us.</em></h1>
+      <p class="meta">Take your catalogue home · gift sets on ghar.nl · @ghar_dam</p>
+    </div>
+    <div class="col" style="flex:.8;align-self:stretch">
+      <div class="photo"><img src="../images/site/founders.jpeg" alt="Dimple and Akkriti"><span class="cap">Dimple & Akkriti</span></div>
+    </div>
+  </div>
+  <img class="logo" src="../images/site/logo.png" alt="">
+  <div class="notes"><p>Thank you for being here. Everything in the catalogue is here today. And if you think of someone later: ghar.nl, gift sets from €60.</p></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="hint">Swipe or tap the sides to move</div>
+
+<script>
+/* Fill these in: number of blocks per print, and hours for the ikat piece.
+   Leave null to show a "Guess!" prompt instead. */
+var COUNTS = { delftpur: null, gulabi: null, haldi: null, ikat: null };
+
+(function () {
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage'), notes = document.getElementById('notes');
+  var cur = 0, n = slides.length;
+
+  /* counters + logos */
+  slides.forEach(function (s, i) {
+    var c = document.createElement('div'); c.className = 'counter'; c.textContent = (i + 1) + ' / ' + n; s.appendChild(c);
+  });
+  /* print counts */
+  document.querySelectorAll('[data-count]').forEach(function (el) {
+    var k = el.getAttribute('data-count'), v = COUNTS[k];
+    if (v == null) el.innerHTML = '<span class="guess">' + (k === 'ikat' ? 'How many hours? Guess!' : 'How many blocks? Guess!') + '</span>';
+    else el.innerHTML = '<span class="num">' + v + '</span> ' + (k === 'ikat' ? 'hours of work' : (v === 1 ? 'block' : 'blocks'));
+  });
+  /* photo placeholders for pictures not added yet */
+  document.querySelectorAll('img[data-ph]').forEach(function (img) {
+    img.addEventListener('error', function () {
+      var d = document.createElement('div'); d.className = 'ph'; d.textContent = img.getAttribute('data-ph');
+      img.replaceWith(d);
+    });
+  });
+
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight, portrait = h > w * 1.1;
+    document.body.classList.toggle('portrait', portrait);
+    var sw = portrait ? 900 : 1600, sh = portrait ? 1600 : 900;
+    var k = Math.min(w / sw, h / sh);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === cur); });
+    var nt = slides[cur].querySelector('.notes');
+    notes.innerHTML = '<b>' + (cur + 1) + ' / ' + n + '</b>' + (nt ? nt.innerHTML : '');
+    if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function next() { show(cur + 1); hideHint(); }
+  function prev() { show(cur - 1); hideHint(); }
+
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(n - 1);
+    else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
+    else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  /* tap or click: left third back, the rest forward */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#notes') || e.target.closest('a')) return;
+    if (e.clientX < window.innerWidth / 3) prev(); else next();
+  });
+  /* swipe */
+  var x0 = null, y0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) next(); else prev(); e.preventDefault(); }
+    x0 = null;
+  });
+
+  var hint = document.getElementById('hint');
+  function hideHint() { hint.style.opacity = 0; }
+  setTimeout(hideHint, 6000);
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function () { var h = parseInt(location.hash.slice(1), 10); if (h) show(h - 1); });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
